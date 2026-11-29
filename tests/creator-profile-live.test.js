@@ -67,3 +67,57 @@ test('every public creator page loads the client before its live profile and pub
     dom.window.close();
   }
 });
+
+test('bio URLs become safe clickable links without changing the creator story', async () => {
+  const bio = 'Music: https://example.com/music?track=1&source=bio\nShop: www.example.com/shop. Follow @creator';
+  const { dom } = await profile({ bio });
+  const story = dom.window.document.querySelector('.hero-story');
+  const links = [...story.querySelectorAll('a')];
+  expect(story.textContent).toBe(bio);
+  expect(links.map(a => a.href)).toEqual(['https://example.com/music?track=1&source=bio', 'https://www.example.com/shop']);
+  for (const link of links) {
+    expect(link.target).toBe('_blank');
+    expect(link.rel.split(' ')).toEqual(expect.arrayContaining(['noopener', 'noreferrer', 'ugc']));
+    expect(link.style.textDecoration).toBe('underline');
+  }
+  expect(story.hasAttribute('data-no-translate')).toBe(true);
+  expect(story.style.whiteSpace).toBe('pre-line');
+  expect(story.style.overflowWrap).toBe('anywhere');
+  dom.window.close();
+});
+
+test.each([
+  ['Visit (https://example.com/album).', 'https://example.com/album'],
+  ['Listen: https://example.com/Track_(Live)!', 'https://example.com/Track_(Live)'],
+  ['HTTP://example.com/artist,', 'http://example.com/artist'],
+  ['WWW.example.com/music;', 'https://www.example.com/music'],
+])('bio links retain valid paths and leave punctuation outside: %s', async (bio, expected) => {
+  const { dom } = await profile({ bio });
+  expect(dom.window.document.querySelector('.hero-story a').href).toBe(expected);
+  expect(dom.window.document.querySelector('.hero-story').textContent).toBe(bio);
+  dom.window.close();
+});
+
+test.each([
+  'javascript:alert(1) data:text/html,test vbscript:msgbox(1)',
+  'example.com @creator me@www.example.com',
+  'https:// https://user:password@example.com javascript:https://example.com',
+  '<script>alert(1)</script><img src=x onerror=alert(1)>',
+])('unsafe URLs and HTML remain plain text: %s', async bio => {
+  const { dom } = await profile({ bio });
+  const story = dom.window.document.querySelector('.hero-story');
+  expect(story.textContent).toBe(bio);
+  expect(story.querySelector('a,script,img,iframe')).toBeNull();
+  dom.window.close();
+});
+
+test('markup around a valid link is harmless text and does not create event handlers', async () => {
+  const bio = '<a onclick="alert(1)">https://example.com</a>';
+  const { dom } = await profile({ bio });
+  const story = dom.window.document.querySelector('.hero-story');
+  expect(story.textContent).toBe(bio);
+  expect(story.querySelectorAll('a')).toHaveLength(1);
+  expect(story.querySelector('[onclick]')).toBeNull();
+  expect(story.querySelector('a').href).toBe('https://example.com/');
+  dom.window.close();
+});

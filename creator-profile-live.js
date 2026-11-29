@@ -18,6 +18,49 @@
     element.removeAttribute('data-es');
     element.removeAttribute('data-en');
   }
+  // Render links as DOM nodes: creator bios remain text, never executable HTML.
+  function ownedBio(element, value) {
+    if (!element || typeof value !== 'string' || !value.trim()) return;
+    var text = value.trim();
+    var fragment = document.createDocumentFragment();
+    var pattern = /\b(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
+    var cursor = 0;
+    var match;
+    while ((match = pattern.exec(text))) {
+      if (match.index > 0 && /[\w@:+/.-]/.test(text[match.index - 1])) continue;
+      var label = match[0].replace(/[.,!?;:]+$/, '');
+      // Leave sentence punctuation outside the anchor; retain balanced URL brackets.
+      while (/[)\]}]$/.test(label)) {
+        var close = label.slice(-1);
+        var open = { ')': '(', ']': '[', '}': '{' }[close];
+        if (label.split(close).length <= label.split(open).length) break;
+        label = label.slice(0, -1);
+      }
+      label = label.replace(/[.,!?;:]+$/, '');
+      var url;
+      try { url = new URL(/^www\./i.test(label) ? 'https://' + label : label); }
+      catch (error) { continue; }
+      if (!/^https?:$/.test(url.protocol) || !url.hostname || url.username || url.password) continue;
+      fragment.appendChild(document.createTextNode(text.slice(cursor, match.index)));
+      var link = document.createElement('a');
+      link.className = 'creator-bio-link';
+      link.href = url.href;
+      link.textContent = label;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer ugc';
+      link.style.textDecoration = 'underline';
+      link.style.textUnderlineOffset = '.15em';
+      fragment.appendChild(link);
+      cursor = match.index + label.length;
+    }
+    fragment.appendChild(document.createTextNode(text.slice(cursor)));
+    element.replaceChildren(fragment);
+    element.style.whiteSpace = 'pre-line';
+    element.style.overflowWrap = 'anywhere';
+    element.setAttribute('data-no-translate', '');
+    element.removeAttribute('data-es');
+    element.removeAttribute('data-en');
+  }
   async function load() {
     try {
       if (!window.HWAuth) return;
@@ -44,7 +87,7 @@
       }
       ownedText(document.querySelector('.creator-roles'), row.headline);
       ownedText(document.querySelector('.creator-hero .location'), row.location);
-      ownedText(document.querySelector('.hero-story'), row.bio);
+      ownedBio(document.querySelector('.hero-story'), row.bio);
       var image = document.querySelector('.creator-hero .hero-image');
       if (image && typeof row.image_url === 'string' && row.image_url.trim()) {
         var url = new URL(row.image_url, location.href);
