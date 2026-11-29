@@ -27,7 +27,7 @@
     var cursor = 0;
     var match;
     while ((match = pattern.exec(text))) {
-      if (match.index > 0 && /[\w@:+/.-]/.test(text[match.index - 1])) continue;
+      if (match.index > 0 && /[\w@:+/-]/.test(text[match.index - 1])) continue;
       var label = match[0].replace(/[.,!?;:]+$/, '');
       // Leave sentence punctuation outside the anchor; retain balanced URL brackets.
       while (/[)\]}]$/.test(label)) {

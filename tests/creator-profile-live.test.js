@@ -88,6 +88,7 @@ test('bio URLs become safe clickable links without changing the creator story', 
 
 test.each([
   ['Visit (https://example.com/album).', 'https://example.com/album'],
+  ['My story.https://www.instagram.com/', 'https://www.instagram.com/'],
   ['Listen: https://example.com/Track_(Live)!', 'https://example.com/Track_(Live)'],
   ['HTTP://example.com/artist,', 'http://example.com/artist'],
   ['WWW.example.com/music;', 'https://www.example.com/music'],
