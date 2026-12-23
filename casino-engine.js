@@ -53,6 +53,11 @@
     return rpcWithTimeout(refreshedClient, 'spin_slots', {}, 9000);
   }
 
+  // Reuse the existing casino effects; sound errors must never affect a spin.
+  function sound(cue) {
+    try { window.HWCasinoSound?.[cue]?.(); } catch (error) {}
+  }
+
   function getPoints() {
     try {
       if (window.HWPoints && typeof window.HWPoints.get === 'function') return window.HWPoints.get();
@@ -229,7 +234,9 @@
         if (machine) machine.classList.add('is-loss');
         return;
       }
+      sound('spin');
       await animateReels(payload.reels || []);
+      sound(payload.result === 'jackpot' ? 'jackpot' : (payload.payout || 0) > 0 ? 'win' : 'miss');
       setText(payoutEl, money(payload.payout));
       setText(netEl, money(payload.net));
       setText(resultEl, resultCopy(payload));
