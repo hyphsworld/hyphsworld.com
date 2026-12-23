@@ -15,6 +15,8 @@
     var AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return null;
     try { audioContext = new AudioContextClass(); } catch (error) { return null; }
+    // A new context needs its own gesture prime after browser audio interruption.
+    unlocked = false;
     masterGain = audioContext.createGain();
     masterGain.gain.value = muted ? 0 : 0.72;
     masterGain.connect(audioContext.destination);
@@ -22,8 +24,10 @@
   }
 
   function unlockAudio() {
+    if (muted) return;
     var ctx = getAudioContext();
     if (!ctx) return;
+    var needsPrime = !unlocked || ctx.state !== 'running';
     if (ctx.state !== 'running' && typeof ctx.resume === 'function') {
       try {
         var resumed = ctx.resume();
@@ -31,13 +35,15 @@
       } catch (error) { return; }
     }
     // Prime the output during a real gesture, including iOS audio interruptions.
-    if (!unlocked) {
-      var source = ctx.createBufferSource();
-      source.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
-      source.connect(masterGain);
-      source.start(0);
+    if (needsPrime) {
+      try {
+        var source = ctx.createBufferSource();
+        source.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+        source.connect(masterGain);
+        source.start(0);
+        unlocked = true;
+      } catch (error) { unlocked = false; }
     }
-    unlocked = true;
   }
 
   function tone(freq, duration, type, gain, delay, endFreq) {
@@ -136,7 +142,7 @@
   }
   function bind() {
     updateToggle();
-    ['pointerdown', 'touchstart', 'keydown'].forEach(function (eventName) { window.addEventListener(eventName, unlockAudio, { passive: true }); });
+    ['pointerdown', 'touchstart', 'touchend', 'keydown', 'click'].forEach(function (eventName) { window.addEventListener(eventName, unlockAudio, { passive: true }); });
     document.addEventListener('click', function (event) {
       var closest = event.target.closest && event.target.closest.bind(event.target);
       if (!closest) return;

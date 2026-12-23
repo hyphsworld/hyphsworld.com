@@ -43,6 +43,12 @@
   async function rpc(name, args) {
     const sb = await client();
     if (!sb) throw new Error('Supabase client not ready.');
+    // A guest or cached profile must not call the member-only wallet RPC.
+    // Preserve the existing fallback on missing sessions and auth errors.
+    if (name === 'get_my_points') {
+      const session = await sb.auth?.getSession?.();
+      if (session?.error || !session?.data?.session?.user) throw new Error('Sign-in session not ready.');
+    }
     const { data, error } = await sb.rpc(name, args || {});
     if (error) throw error;
     return data || {};
