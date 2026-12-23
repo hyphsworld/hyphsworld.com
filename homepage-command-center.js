@@ -68,6 +68,7 @@
     document.head.appendChild(style);
 
     var items = [
+      { kind: 'holiday', expires: '2027-01-02T08:00:00Z', value: 'HAPPY HOLIDAYS • TRY VAULT CODE: AMS WEST' },
       { kind: 'creators', value: 'CREATORS WORLD LIVE • #001 HYPH LIFE • #002 ROJASONTHEBEAT • #003 FRANCOISMUSIC47 • #004 YOUNG TEZ • #005 B3LLYGANG H3RSCH • #006 NITTI BO' },
       { kind: 'creators', value: 'FOLLOW CREATORS • VERIFIED CREATOR WORLDS • CREATOR APPLICATIONS OPEN NOW' },
       { kind: 'football', expires: '2026-09-22T07:00:00Z', value: 'NFL WEEK 2 SCOREBOARD • UPDATED SUN 9/20 • THU FINAL: BILLS 41, LIONS 31' },
