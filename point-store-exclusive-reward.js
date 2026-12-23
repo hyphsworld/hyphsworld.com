@@ -2,7 +2,8 @@
   'use strict';
 
   var REWARD_ID = 'chase_the_bag_error_sweatsuit';
-  var card = document.querySelector('[data-id="' + REWARD_ID + '"]');
+  // DOM IDs use hyphens; the server reward key stays unchanged.
+  var card = document.querySelector('[data-id="' + REWARD_ID.replace(/_/g, '-') + '"]');
   if (!card) return;
 
   var button = card.querySelector('.exclusive-redeem');
