@@ -4,11 +4,10 @@
   if (window.__HW_HOME_SAFE_BOOT__) return;
   window.__HW_HOME_SAFE_BOOT__ = true;
 
-  var VIDEO_ID = 'yDezFWqPbck';
-  var WATCH_URL = 'https://youtu.be/yDezFWqPbck?is=lZgGifKVs8ijsZVl';
-  var TITLE = 'MONEY COUNTER';
-  var SUB = 'Hyph Life';
-  var DROP = 'prod by K.M.T';
+  var VIDEO_ID = 'BkgR2EQPPPA';
+  var WATCH_URL = 'https://youtu.be/BkgR2EQPPPA?is=XpGnqLihobZcFhMq';
+  var TITLE = 'FEATURED VIDEO';
+  var SUB = 'HYPHSWORLD';
   var LANGUAGE_KEY = 'hyphsworld.language';
   var LANGUAGE_LABELS = {
     en: 'English', es: 'Español', fr: 'Français', pt: 'Português',
@@ -150,10 +149,10 @@
   function directFeatureLinks() {
     all('a[href="#o1-show"]').forEach(function (link) {
       link.setAttribute('href', '#top');
-      if (/watch|8 minutes|west/i.test(link.textContent || '')) link.textContent = 'Watch MONEY COUNTER';
+      if (/watch|8 minutes|west/i.test(link.textContent || '')) link.textContent = 'Watch Featured Video';
     });
     all('a[href="#top"]').forEach(function (link) {
-      if (/watch|8 minutes|west/i.test(link.textContent || '')) link.textContent = 'Watch MONEY COUNTER';
+      if (/watch|8 minutes|west/i.test(link.textContent || '')) link.textContent = 'Watch Featured Video';
     });
   }
 
@@ -261,21 +260,21 @@
   }
 
   function polishFeature() {
-    document.title = 'HYPHSWORLD | MONEY COUNTER';
+    document.title = 'HYPHSWORLD | Featured Video';
     directFeatureLinks();
     all('.ticker-track span').forEach(function (span) {
-      if (/8 MINUTES|FREESTYLE|WEST VISUAL|NEW VIDEO/i.test(span.textContent || '')) span.textContent = 'MONEY COUNTER NOW PLAYING';
+      if (/8 MINUTES|FREESTYLE|WEST VISUAL|NEW VIDEO/i.test(span.textContent || '')) span.textContent = 'FEATURED VIDEO NOW PLAYING';
     });
     var frame = one('.homepage-full-episode-frame');
     var iframe = frame && frame.querySelector('iframe');
-    if (frame) frame.setAttribute('data-featured-video', VIDEO_ID + '-money-counter');
+    if (frame) frame.setAttribute('data-featured-video', VIDEO_ID + '-featured');
     if (iframe) {
       iframe.src = 'https://www.youtube.com/embed/' + VIDEO_ID + '?rel=0&modestbranding=1&playsinline=1';
-      iframe.title = 'MONEY COUNTER - Hyph Life - prod by K.M.T';
+      iframe.title = 'HYPHSWORLD Featured Video';
     }
     var strip = one('.homepage-full-episode-strip span');
     if (strip) {
-      strip.innerHTML = TITLE + '<span class="hw-west-sub">' + SUB + '</span><span class="hw-west-sub hw-west-drop">' + DROP + '</span>';
+      strip.innerHTML = TITLE + '<span class="hw-west-sub">' + SUB + '</span>';
     }
     var openLink = one('.hw-west-open-link');
     if (!openLink && frame) {
@@ -289,8 +288,8 @@
     }
     if (openLink) {
       openLink.href = WATCH_URL;
-      openLink.setAttribute('aria-label', 'Open MONEY COUNTER on YouTube');
-      openLink.textContent = 'MONEY COUNTER ↗';
+      openLink.setAttribute('aria-label', 'Open featured video on YouTube');
+      openLink.textContent = 'FEATURED VIDEO ↗';
     }
   }
 
