@@ -1,8 +1,8 @@
 (function () {
   'use strict';
 
-  var MONEY_COUNTER_URL = 'https://youtu.be/yDezFWqPbck?is=b0MTPsE2EPHK0Sem';
-  var MONEY_COUNTER_EMBED = 'https://www.youtube.com/embed/yDezFWqPbck?rel=0&modestbranding=1&playsinline=1';
+  var FEATURED_VIDEO_URL = 'https://youtu.be/BkgR2EQPPPA?is=XpGnqLihobZcFhMq';
+  var FEATURED_VIDEO_EMBED = 'https://www.youtube.com/embed/BkgR2EQPPPA?rel=0&modestbranding=1&playsinline=1';
 
   function ready(fn) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, { once: true });
@@ -55,20 +55,19 @@
     return clone;
   }
 
-  function updateMoneyCounterLinks() {
+  function updateFeaturedVideoLinks() {
     var heroFrame = document.querySelector('.homepage-full-episode-frame');
     var heroIframe = heroFrame && heroFrame.querySelector('iframe');
-    if (heroFrame) heroFrame.setAttribute('data-featured-video', 'yDezFWqPbck-money-counter');
+    if (heroFrame) heroFrame.setAttribute('data-featured-video', 'BkgR2EQPPPA-featured');
     if (heroIframe) {
-      heroIframe.src = MONEY_COUNTER_EMBED;
-      heroIframe.title = 'MONEY COUNTER - Hyph Life - prod by K.M.T';
+      heroIframe.src = FEATURED_VIDEO_EMBED;
+      heroIframe.title = 'HYPHSWORLD Featured Video';
     }
 
-    document.querySelectorAll('a[href*="yDezFWqPbck"], .hw-west-open-link').forEach(function (link) {
-      link.href = MONEY_COUNTER_URL;
+    document.querySelectorAll('.hw-west-open-link').forEach(function (link) {
+      link.href = FEATURED_VIDEO_URL;
       link.setAttribute('target', '_blank');
       link.setAttribute('rel', 'noopener');
-      if (/money counter/i.test(link.textContent || '')) link.textContent = link.textContent.replace(/MONEY COUNTER.*/i, 'MONEY COUNTER');
     });
 
     var openLink = document.querySelector('.hw-west-open-link');
@@ -82,15 +81,15 @@
       heroFrame.appendChild(openLink);
     }
     if (openLink) {
-      openLink.href = MONEY_COUNTER_URL;
-      openLink.setAttribute('aria-label', 'Open MONEY COUNTER on YouTube');
-      openLink.textContent = 'MONEY COUNTER';
+      openLink.href = FEATURED_VIDEO_URL;
+      openLink.setAttribute('aria-label', 'Open featured video on YouTube');
+      openLink.textContent = 'FEATURED VIDEO ↗';
     }
   }
 
   function bind() {
     injectCSS();
-    updateMoneyCounterLinks();
+    updateFeaturedVideoLinks();
     var toggle = replaceToggleNode();
     var panel = byId('mobile-menu-panel');
     if (!toggle || !panel) return;
